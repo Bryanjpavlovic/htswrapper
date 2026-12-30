@@ -2,6 +2,7 @@ SHELL=bash
 COMP=g++
 CCOMP=gcc
 PREFIX ?=/usr/local
+BINDIR ?= bin
 HTSLIB_ROOT ?= $(PREFIX)
 CFLAGS = -fPIC
 FLAGS=-std=c++14 --std=gnu++14 -fPIC -O3
@@ -45,13 +46,19 @@ endif
 BC_LENX2 ?= 32
 KX2 ?= 16
 
-all: hash_bc unhash_bc lib/libhtswrapper.so lib/libhtswrapper.a
+.PHONY: hash_bc unhash_bc khashtable_test kmsuftree_test
 
-build lib:
+all: $(BINDIR)/hash_bc $(BINDIR)/unhash_bc lib/libhtswrapper.so lib/libhtswrapper.a
+
+build lib $(BINDIR):
 	mkdir -p "$@"
 
 $(OBJS): | build
 lib/libhtswrapper.so lib/libhtswrapper.a: | lib
+
+hash_bc unhash_bc khashtable_test kmsuftree_test: %: $(BINDIR)/%
+
+$(BINDIR)/hash_bc $(BINDIR)/unhash_bc $(BINDIR)/khashtable_test $(BINDIR)/kmsuftree_test: | $(BINDIR)
 
 lib/libhtswrapper.so: $(OBJS)
 	$(COMP) -shared $(IFLAGS) $(LFLAGS) $(HDF5_LIBS) -o lib/libhtswrapper.so $(OBJS) $(LIBFLAGS)
@@ -59,16 +66,16 @@ lib/libhtswrapper.so: $(OBJS)
 lib/libhtswrapper.a: $(OBJS)
 	ar rcs lib/libhtswrapper.a $(OBJS)
 
-hash_bc: src/bc.h src/hash_bc.cpp build/bc.o build/gzreader.o
-	$(COMP) $(IFLAGS) $(FLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -o hash_bc src/hash_bc.cpp build/gzreader.o build/bc.o -lz
+$(BINDIR)/hash_bc: src/bc.h src/hash_bc.cpp build/bc.o build/gzreader.o
+	$(COMP) $(IFLAGS) $(FLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -o $@ src/hash_bc.cpp build/gzreader.o build/bc.o -lz
 
-unhash_bc: src/bc.h src/unhash_bc.cpp build/bc.o build/gzreader.o
-	$(COMP) $(IFLAGS) $(FLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -o unhash_bc src/unhash_bc.cpp build/gzreader.o build/bc.o -lz 
-khashtable_test: src/khashtable_test.cpp src/khashtable.h build/khashtable.o build/bc.o build/gzreader.o
-	$(COMP) $(FLAGS) $(IFLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -g build/khashtable.o build/bc.o build/gzreader.o src/khashtable_test.cpp $(LFLAGS) -o khashtable_test -lz
+$(BINDIR)/unhash_bc: src/bc.h src/unhash_bc.cpp build/bc.o build/gzreader.o
+	$(COMP) $(IFLAGS) $(FLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -o $@ src/unhash_bc.cpp build/gzreader.o build/bc.o -lz
+$(BINDIR)/khashtable_test: src/khashtable_test.cpp src/khashtable.h build/khashtable.o build/bc.o build/gzreader.o
+	$(COMP) $(FLAGS) $(IFLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -g build/khashtable.o build/bc.o build/gzreader.o src/khashtable_test.cpp $(LFLAGS) -o $@ -lz
 
-kmsuftree_test: src/kmsuftree_test.cpp src/kmsuftree.h build/kmsuftree.o
-	$(COMP) $(FLAGS) $(IFLAGS) build/kmsuftree.o src/kmsuftree_test.cpp $(LFLAGS) $(DEPS) -o kmsuftree_test -lz
+$(BINDIR)/kmsuftree_test: src/kmsuftree_test.cpp src/kmsuftree.h build/kmsuftree.o
+	$(COMP) $(FLAGS) $(IFLAGS) build/kmsuftree.o src/kmsuftree_test.cpp $(LFLAGS) $(DEPS) -o $@ -lz
 
 build/bam.o: src/bam.cpp src/bam.h
 	$(COMP) $(IFLAGS) $(FLAGS) -c -o build/bam.o src/bam.cpp
