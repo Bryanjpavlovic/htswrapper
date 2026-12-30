@@ -457,25 +457,25 @@ namespace sch5{
                 shape[1] != static_cast<size_t>(n_genes)){
                 throw runtime_error("Dense axes do not match obs/var: " + name);
             }
-            vector<double> mtx(n_cells * n_genes);
-            ds.read_raw<double>(mtx.data());
             data.clear();
             indices.clear();
-            indptr.clear();
-            int64_t num = 0;
-            for (long int i = 0; i < n_cells; ++i){
-                indptr.push_back(num);
-                const double* row = mtx.data() + i * n_genes;
-                for (long int j = 0; j < n_genes; ++j) {
-                    double count = row[j];
-                    if (count != 0.0){
-                        indices.push_back((int32_t)j);
-                        data.push_back(count);
-                        ++num;
+            indptr.assign(1, 0);
+            // Bound temporary storage independently of the number of cells.
+            for (size_t first = 0; first < shape[0]; first += 128){
+                const size_t rows = min(static_cast<size_t>(128), shape[0] - first);
+                vector<double> block(rows * shape[1]);
+                ds.select({first, 0}, {rows, shape[1]}).read_raw(block.data());
+                for (size_t i = 0; i < rows; ++i){
+                    for (size_t j = 0; j < shape[1]; ++j){
+                        const double value = block[i * shape[1] + j];
+                        if (value != 0){
+                            data.push_back(value);
+                            indices.push_back(static_cast<int32_t>(j));
+                        }
                     }
+                    indptr.push_back(data.size());
                 }
             }
-            indptr.push_back(num);
         }
         else{
             throw runtime_error("h5 path " + name + " has unknown type; cannot load");
