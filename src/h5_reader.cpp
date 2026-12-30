@@ -459,7 +459,10 @@ namespace sch5{
             }
             vector<double> mtx(n_cells * n_genes);
             ds.read_raw<double>(mtx.data());
-            int64_t num = 0; 
+            data.clear();
+            indices.clear();
+            indptr.clear();
+            int64_t num = 0;
             for (long int i = 0; i < n_cells; ++i){
                 indptr.push_back(num);
                 const double* row = mtx.data() + i * n_genes;
