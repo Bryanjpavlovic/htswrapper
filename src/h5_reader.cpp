@@ -417,6 +417,11 @@ namespace sch5{
             grp.getDataSet("data").read(data);
             grp.getDataSet("indices").read(indices);
             grp.getDataSet("indptr").read(indptr);
+            vector<int64_t> shape;
+            grp.getAttribute("shape").read(shape);
+            if (shape.size() != 2 || shape[0] != n_cells || shape[1] != n_genes){
+                throw runtime_error("Sparse axes do not match obs/var: " + name);
+            }
             if (!check_encoding(grp)){
                 // CSC format
                 csc_to_csr(data, indices, indptr);
