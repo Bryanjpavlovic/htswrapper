@@ -129,7 +129,12 @@ clean:
 	rm -f build/*.o lib/*.so lib/*.a
 	rm -f $(BINDIR)/hash_bc $(BINDIR)/unhash_bc $(BINDIR)/khashtable_test $(BINDIR)/kmsuftree_test
 
-install: all | $(PREFIX)/lib $(PREFIX)/include/htswrapper
+install: all
+	mkdir -p "$(PREFIX)/lib" "$(PREFIX)/include/htswrapper"
+	@for directory in "$(PREFIX)/include/htswrapper/robin_hood" "$(PREFIX)/include/htswrapper/edlib"; do \
+	    if [ -e "$$directory" ] && [ ! -d "$$directory" ] && [ ! -L "$$directory" ]; then rm -f -- "$$directory"; fi; \
+	    mkdir -p "$$directory" || exit; \
+	done
 	cp lib/*.so $(PREFIX)/lib
 	cp lib/*.a $(PREFIX)/lib
 	cp src/bam.h $(PREFIX)/include/htswrapper
@@ -150,11 +155,3 @@ install: all | $(PREFIX)/lib $(PREFIX)/include/htswrapper
 	cp src/robin_hood/LICENSE $(PREFIX)/include/htswrapper/robin_hood
 	cp src/edlib/LICENSE $(PREFIX)/include/htswrapper/edlib
 	cp src/edlib/edlib.h $(PREFIX)/include/htswrapper/edlib
-	
-$(PREFIX)/lib:
-	mkdir -p $(PREFIX)/lib
-
-$(PREFIX)/include/htswrapper:
-	mkdir -p $(PREFIX)/include/htswrapper
-	mkdir -p $(PREFIX)/include/htswrapper/robin_hood
-	mkdir -p $(PREFIX)/include/htswrapper/edlib
