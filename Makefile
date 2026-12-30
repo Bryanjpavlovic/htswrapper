@@ -2,10 +2,11 @@ SHELL=bash
 COMP=g++
 CCOMP=gcc
 PREFIX ?=/usr/local
+HTSLIB_ROOT ?= $(PREFIX)
 CFLAGS = -fPIC
 FLAGS=-std=c++14 --std=gnu++14 -fPIC -O3
-IFLAGS=-I$(PREFIX)/include
-LFLAGS=-L$(PREFIX)/lib
+IFLAGS=-I$(HTSLIB_ROOT)/include -I$(PREFIX)/include
+LFLAGS=-L$(HTSLIB_ROOT)/lib -L$(PREFIX)/lib
 
 # Stuff to compile
 OBJS = build/bam.o build/bc.o build/bc_scanner.o build/umi.o build/edlib.o build/seq_fuzzy_match.o build/serialize.o build/gzreader.o build/khashtable.o build/kmsuftree.o build/mex.o
