@@ -46,7 +46,7 @@ endif
 BC_LENX2 ?= 32
 KX2 ?= 16
 
-.PHONY: clean hash_bc unhash_bc khashtable_test kmsuftree_test
+.PHONY: all clean install hash_bc unhash_bc khashtable_test kmsuftree_test
 
 all: $(BINDIR)/hash_bc $(BINDIR)/unhash_bc lib/libhtswrapper.so lib/libhtswrapper.a
 
@@ -129,7 +129,7 @@ clean:
 	rm -f build/*.o lib/*.so lib/*.a
 	rm -f $(BINDIR)/hash_bc $(BINDIR)/unhash_bc $(BINDIR)/khashtable_test $(BINDIR)/kmsuftree_test
 
-install: | $(PREFIX)/lib $(PREFIX)/include/htswrapper
+install: all | $(PREFIX)/lib $(PREFIX)/include/htswrapper
 	cp lib/*.so $(PREFIX)/lib
 	cp lib/*.a $(PREFIX)/lib
 	cp src/bam.h $(PREFIX)/include/htswrapper
