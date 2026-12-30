@@ -468,7 +468,7 @@ namespace sch5{
                 const double* row = mtx.data() + i * n_genes;
                 for (long int j = 0; j < n_genes; ++j) {
                     double count = row[j];
-                    if (count > 0.0){
+                    if (count != 0.0){
                         indices.push_back((int32_t)j);
                         data.push_back(count);
                         ++num;
