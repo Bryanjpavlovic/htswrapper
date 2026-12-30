@@ -412,10 +412,12 @@ namespace sch5{
         auto obj_type = file.getObjectType(name);
 
         if (obj_type == HighFive::ObjectType::Group) {
-            // sparse
+            // Validate sparse axes and offsets before narrowing indices or
+            // converting CSC data to CSR.
             auto grp = file.getGroup(name);
             grp.getDataSet("data").read(data);
-            grp.getDataSet("indices").read(indices);
+            vector<int64_t> wide_indices;
+            grp.getDataSet("indices").read(wide_indices);
             grp.getDataSet("indptr").read(indptr);
             vector<int64_t> shape;
             grp.getAttribute("shape").read(shape);
@@ -423,16 +425,25 @@ namespace sch5{
                 throw runtime_error("Sparse axes do not match obs/var: " + name);
             }
             const bool csr = check_encoding(grp);
+            const int64_t extent = csr ? n_genes : n_cells;
             if (indptr.size() != static_cast<size_t>((csr ? n_cells : n_genes) + 1) ||
                 indptr.front() != 0 ||
                 indptr.back() != static_cast<int64_t>(data.size()) ||
-                indices.size() != data.size()){
+                wide_indices.size() != data.size()){
                 throw runtime_error("Invalid sparse offsets: " + name);
             }
             for (size_t i = 1; i < indptr.size(); ++i){
                 if (indptr[i] < indptr[i - 1]){
                     throw runtime_error("Unsorted sparse offsets: " + name);
                 }
+            }
+            indices.clear();
+            indices.reserve(wide_indices.size());
+            for (int64_t index : wide_indices){
+                if (index < 0 || index >= extent || index > INT32_MAX){
+                    throw runtime_error("Sparse index outside axis: " + name);
+                }
+                indices.push_back(static_cast<int32_t>(index));
             }
             if (!csr){
                 csc_to_csr(data, indices, indptr);
