@@ -960,7 +960,7 @@ bool bc_whitelist::mutate(const char* str, int len, bool rc, vector<unsigned lon
         return false;
     }
 
-    char strcpy[bc_len+1];
+    char strcpy[BC_LENX2/2+1];
     strcpy[bc_len] = '\0';
 
     int npos = -1;
