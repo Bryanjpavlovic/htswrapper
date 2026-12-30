@@ -965,30 +965,17 @@ bool bc_whitelist::mutate(const char* str, int len, bool rc, vector<unsigned lon
 
     int npos = -1;
 
-    if (rc){
-        int i2 = 0;
-        for (int i = len-bc_len; i < len; ++i){
-            strcpy[i2] = str[i];
-            if (str[i] == 'N' || str[i] == 'n'){
-                if (npos != -1){
-                    // Multiple N
-                    return false;
-                }
-                npos = i2;
+    // lookup_aux has already received the barcode window at str[0],
+    // including when its caller selected the end of a longer read.
+    // Reverse-complement conversion must use that same window.
+    for (int i = 0; i < bc_len; ++i){
+        strcpy[i] = str[i];
+        if (str[i] == 'N' || str[i] == 'n'){
+            if (npos != -1){
+                // Multiple N
+                return false;
             }
-            ++i2;
-        }
-    }
-    else{
-        for (int i = 0; i < bc_len; ++i){
-            strcpy[i] = str[i];
-            if (str[i] == 'N' || str[i] == 'n'){
-                if (npos != -1){
-                    // Multiple N
-                    return false;
-                }
-                npos = i;
-            }
+            npos = i;
         }
     }
 
