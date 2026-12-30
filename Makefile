@@ -47,6 +47,12 @@ KX2 ?= 16
 
 all: hash_bc unhash_bc lib/libhtswrapper.so lib/libhtswrapper.a
 
+build lib:
+	mkdir -p "$@"
+
+$(OBJS): | build
+lib/libhtswrapper.so lib/libhtswrapper.a: | lib
+
 lib/libhtswrapper.so: $(OBJS)
 	$(COMP) -shared $(IFLAGS) $(LFLAGS) $(HDF5_LIBS) -o lib/libhtswrapper.so $(OBJS) $(LIBFLAGS)
 
