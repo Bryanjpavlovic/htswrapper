@@ -949,72 +949,60 @@ void bc_whitelist::allow_mismatch(){
 
 /**
  * If a barcode contains N, try mutating it to every possible base.
- * If it contains more than one N, give up.
+ * Require exactly one N and otherwise only A/C/G/T bases.
  */
 bool bc_whitelist::mutate(const char* str, int len, bool rc, vector<unsigned long>& alts){
     if (this->exact_only){
         return true;
     }
-
     if (str == NULL || bc_len <= 0 || bc_len > BC_LENX2/2 || len < bc_len){
         return false;
     }
 
-    char strcpy[BC_LENX2/2+1];
-    strcpy[bc_len] = '\0';
-
+    char barcode[BC_LENX2/2+1];
+    barcode[bc_len] = '\0';
     int npos = -1;
 
     // lookup_aux has already received the barcode window at str[0],
     // including when its caller selected the end of a longer read.
     // Reverse-complement conversion must use that same window.
     for (int i = 0; i < bc_len; ++i){
-        strcpy[i] = str[i];
-        if (str[i] == 'N' || str[i] == 'n'){
-            if (npos != -1){
-                // Multiple N
+        const char base = str[i];
+        switch (base){
+            case 'A': case 'a':
+            case 'C': case 'c':
+            case 'G': case 'g':
+            case 'T': case 't':
+                break;
+            case 'N': case 'n':
+                if (npos != -1){
+                    // Multiple N
+                    return false;
+                }
+                npos = i;
+                break;
+            default:
+                // Reject other ambiguous bases and truncated strings.
                 return false;
-            }
-            npos = i;
         }
+        barcode[i] = base;
     }
 
     if (npos < 0){
         return false;
     }
 
-    strcpy[npos] = 'A';
-    if (rc){
-        str2bc_rc(strcpy, cur_bc, bc_len);
+    const char bases[] = {'A', 'C', 'G', 'T'};
+    for (char base : bases){
+        barcode[npos] = base;
+        if (rc){
+            str2bc_rc(barcode, cur_bc, bc_len);
+        }
+        else{
+            str2bc(barcode, cur_bc, bc_len);
+        }
+        alts.push_back(cur_bc.to_ulong());
     }
-    else{
-        str2bc(strcpy, cur_bc, bc_len);
-    }
-    alts.push_back(cur_bc.to_ulong());
-    strcpy[npos] = 'C';
-    if (rc){
-        str2bc_rc(strcpy, cur_bc, bc_len);
-    }
-    else{
-        str2bc(strcpy, cur_bc, bc_len);
-    }
-    alts.push_back(cur_bc.to_ulong());
-    strcpy[npos] = 'G';
-    if (rc){
-        str2bc_rc(strcpy, cur_bc, bc_len);
-    }
-    else{
-        str2bc(strcpy, cur_bc, bc_len);
-    }
-    alts.push_back(cur_bc.to_ulong());
-    strcpy[npos] = 'T';
-    if (rc){
-        str2bc_rc(strcpy, cur_bc, bc_len);
-    }
-    else{
-        str2bc(strcpy, cur_bc, bc_len);
-    }
-    alts.push_back(cur_bc.to_ulong());
     return true;
 }
 
