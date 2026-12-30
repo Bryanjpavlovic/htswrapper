@@ -130,7 +130,7 @@ clean:
 	rm -f $(BINDIR)/hash_bc $(BINDIR)/unhash_bc $(BINDIR)/khashtable_test $(BINDIR)/kmsuftree_test
 
 install: all
-	mkdir -p "$(PREFIX)/lib" "$(PREFIX)/include/htswrapper"
+	mkdir -p "$(PREFIX)/lib" "$(PREFIX)/include/htswrapper" "$(PREFIX)/include/highfive"
 	@for directory in "$(PREFIX)/include/htswrapper/robin_hood" "$(PREFIX)/include/htswrapper/edlib"; do \
 	    if [ -e "$$directory" ] && [ ! -d "$$directory" ] && [ ! -L "$$directory" ]; then rm -f -- "$$directory"; fi; \
 	    mkdir -p "$$directory" || exit; \
@@ -155,3 +155,5 @@ install: all
 	cp src/robin_hood/LICENSE $(PREFIX)/include/htswrapper/robin_hood
 	cp src/edlib/LICENSE $(PREFIX)/include/htswrapper/edlib
 	cp src/edlib/edlib.h $(PREFIX)/include/htswrapper/edlib
+	# Public HDF5 reader headers include HighFive; install its headers and license.
+	cp -a include/highfive/. "$(PREFIX)/include/highfive/"
