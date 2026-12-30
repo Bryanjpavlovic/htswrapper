@@ -956,6 +956,10 @@ bool bc_whitelist::mutate(const char* str, int len, bool rc, vector<unsigned lon
         return true;
     }
 
+    if (str == NULL || bc_len <= 0 || bc_len > BC_LENX2/2 || len < bc_len){
+        return false;
+    }
+
     char strcpy[bc_len+1];
     strcpy[bc_len] = '\0';
 
@@ -1251,6 +1255,11 @@ unsigned long bc_whitelist::lookup_aux(const char* str, int len, bool rc, bool i
     
     exact_match = false;
     success = false;
+
+    // Both encoders read bc_len bases, including in reverse orientation.
+    if (str == NULL || bc_len <= 0 || bc_len > BC_LENX2/2 || len < bc_len){
+        return 0;
+    }
 
     if (rc){
         if (str2bc_rc(str, cur_bc, bc_len)){ 
