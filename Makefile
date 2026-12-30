@@ -46,7 +46,7 @@ endif
 BC_LENX2 ?= 32
 KX2 ?= 16
 
-.PHONY: hash_bc unhash_bc khashtable_test kmsuftree_test
+.PHONY: clean hash_bc unhash_bc khashtable_test kmsuftree_test
 
 all: $(BINDIR)/hash_bc $(BINDIR)/unhash_bc lib/libhtswrapper.so lib/libhtswrapper.a
 
@@ -126,9 +126,8 @@ build/seurat.o: src/seurat.cpp src/seurat.h src/h5_reader.h build/h5_reader.o
 	$(COMP) $(IFLAGS) -Iinclude $(HDF5_CFLAGS) $(FLAGS) -c -o build/seurat.o src/seurat.cpp
 
 clean:
-	rm build/*.o
-	rm lib/*.so
-	rm lib/*.a
+	rm -f build/*.o lib/*.so lib/*.a
+	rm -f $(BINDIR)/hash_bc $(BINDIR)/unhash_bc $(BINDIR)/khashtable_test $(BINDIR)/kmsuftree_test
 
 install: | $(PREFIX)/lib $(PREFIX)/include/htswrapper
 	cp lib/*.so $(PREFIX)/lib
