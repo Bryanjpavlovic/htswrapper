@@ -65,10 +65,10 @@ hash_bc: src/bc.h src/hash_bc.cpp build/bc.o build/gzreader.o
 unhash_bc: src/bc.h src/unhash_bc.cpp build/bc.o build/gzreader.o
 	$(COMP) $(IFLAGS) $(FLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -o unhash_bc src/unhash_bc.cpp build/gzreader.o build/bc.o -lz 
 khashtable_test: src/khashtable_test.cpp src/khashtable.h build/khashtable.o build/bc.o build/gzreader.o
-	$(COMP) $(CXXFLAGS) $(CXXIFLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -g build/khashtable.o build/bc.o build/gzreader.o src/khashtable_test.cpp $(LFLAGS) -o khashtable_test -lz
+	$(COMP) $(FLAGS) $(IFLAGS) -DBC_LENX2=$(BC_LENX2) -DKX2=$(KX2) -g build/khashtable.o build/bc.o build/gzreader.o src/khashtable_test.cpp $(LFLAGS) -o khashtable_test -lz
 
 kmsuftree_test: src/kmsuftree_test.cpp src/kmsuftree.h build/kmsuftree.o
-	$(COMP) $(CXXFLAGS) $(CXXIFLAGS) build/kmsuftree.o src/kmsuftree_test.cpp $(LFLAGS) $(DEPS) -o kmsuftree_test -lz
+	$(COMP) $(FLAGS) $(IFLAGS) build/kmsuftree.o src/kmsuftree_test.cpp $(LFLAGS) $(DEPS) -o kmsuftree_test -lz
 
 build/bam.o: src/bam.cpp src/bam.h
 	$(COMP) $(IFLAGS) $(FLAGS) -c -o build/bam.o src/bam.cpp
