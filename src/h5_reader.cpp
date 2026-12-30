@@ -422,8 +422,19 @@ namespace sch5{
             if (shape.size() != 2 || shape[0] != n_cells || shape[1] != n_genes){
                 throw runtime_error("Sparse axes do not match obs/var: " + name);
             }
-            if (!check_encoding(grp)){
-                // CSC format
+            const bool csr = check_encoding(grp);
+            if (indptr.size() != static_cast<size_t>((csr ? n_cells : n_genes) + 1) ||
+                indptr.front() != 0 ||
+                indptr.back() != static_cast<int64_t>(data.size()) ||
+                indices.size() != data.size()){
+                throw runtime_error("Invalid sparse offsets: " + name);
+            }
+            for (size_t i = 1; i < indptr.size(); ++i){
+                if (indptr[i] < indptr[i - 1]){
+                    throw runtime_error("Unsorted sparse offsets: " + name);
+                }
+            }
+            if (!csr){
                 csc_to_csr(data, indices, indptr);
             }
         }
