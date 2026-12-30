@@ -1590,7 +1590,7 @@ bool bc_whitelist::lookup2_ef(char* str, int len, unsigned long& ul, bool trim, 
 // whitelist 2, end of read, reverse complement
 bool bc_whitelist::lookup2_er(char* str, int len, unsigned long& ul, bool trim, bool replace){
     bool exact_match;
-    if (lookup2(str + len - bc_len, true, ul, exact_match, len)){
+    if (lookup2(str + len - bc_len, true, ul, exact_match, bc_len)){
         if (trim){
             trim_end(str, len);
         }
