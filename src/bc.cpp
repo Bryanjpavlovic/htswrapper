@@ -992,6 +992,10 @@ bool bc_whitelist::mutate(const char* str, int len, bool rc, vector<unsigned lon
         }
     }
 
+    if (npos < 0){
+        return false;
+    }
+
     strcpy[npos] = 'A';
     if (rc){
         str2bc_rc(strcpy, cur_bc, bc_len);
