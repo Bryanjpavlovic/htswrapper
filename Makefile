@@ -17,15 +17,15 @@ ifdef CONDA_PREFIX
 else
 	HDF5_PKG_CONFIG := pkg-config
 endif
-HDF5_FOUND := $(shell \
+HDF5_FOUND ?= $(shell \
     $(HDF5_PKG_CONFIG) --exists hdf5 && echo 1 || echo 0)
 LIBFLAGS = -lz -lhts
 ifeq ($(HDF5_FOUND),1)
 $(info HDF5 support found. Building h5 file readers.)
 	LIBFLAGS += -lhdf5
     OBJS += build/h5_reader.o build/anndata.o build/loom.o build/seurat.o
-	HDF5_CFLAGS := $(shell $(HDF5_PKG_CONFIG) --cflags hdf5)
-	HDF5_LIBS   := $(shell $(HDF5_PKG_CONFIG) --libs hdf5)
+	HDF5_CFLAGS ?= $(shell $(HDF5_PKG_CONFIG) --cflags hdf5)
+	HDF5_LIBS   ?= $(shell $(HDF5_PKG_CONFIG) --libs hdf5)
 else
 $(info HDF5 support not found. Skipping h5 file readers.)
 endif
