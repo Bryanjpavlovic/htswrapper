@@ -450,9 +450,14 @@ namespace sch5{
             }
         }
         else if (obj_type == HighFive::ObjectType::Dataset){
-            // dense
-            vector<double> mtx(n_cells * n_genes);
             auto ds = file.getDataSet(name);
+            const auto shape = ds.getDimensions();
+            if (shape.size() != 2 ||
+                shape[0] != static_cast<size_t>(n_cells) ||
+                shape[1] != static_cast<size_t>(n_genes)){
+                throw runtime_error("Dense axes do not match obs/var: " + name);
+            }
+            vector<double> mtx(n_cells * n_genes);
             ds.read_raw<double>(mtx.data());
             int64_t num = 0; 
             for (long int i = 0; i < n_cells; ++i){
